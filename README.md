@@ -57,4 +57,47 @@ Browse to ```http://my.website.com:<portnumber>/wrongform, where <portnumber> is
 
 ## Daemonize it
 
-Instructions coming soon.
+Here is how I have done it on a venerable Linux box.
+
+- Placed the repo at a directory /home/philipb/src/wrongulator using git.
+- README.md and wrong.js and other artifacts are now within the directory /home/philipb/src/wrongulator
+- Edited configuration and file contents in /home/philipb/src/wrongulator so it has the pictures I want 
+- from the repo, copied over bin/wrongulator.sh and placed it at /usr/local/bin.  Renamed it as run_wrong.sh and edited to taste.  Ensured it was executable by the root user.
+
+I created a file called wrongulatord.service, with contents as follows:
+
+```
+[Unit]
+Description=Wrongulator
+After=multi-user.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/philipb/src/wrongulator
+ExecStart=/usr/local/bin/run_wrong.sh
+Restart=on-failure
+RestartSec=10
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Note above: 
+I set the working directory to whare I've placed the repo and modded it, including editing its config and placing the image files I want under images. (/home/philipbb/src/wrongulator)
+
+And I've made its ExecStart be the run_wrong.sh file that I've placed at /usr/local/bin
+
+Now to let systemd know about the service and start and enable it:
+
+```
+philipb@compy~$ sudo systemctl daemon-reload
+philipb@compy:~$ sudo systemctl enable wrongulatord.service
+philipb@compy:~$ sudo systemctl start wrongulatord.service
+```
+Congratulations, it's daemonized and running.
+
+
+
+
+
